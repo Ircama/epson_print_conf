@@ -92,6 +92,9 @@ Note on the ink waste counter reset feature: resetting the ink waste counter is 
 
 ## Installation
 
+Python 3.10 or later is required. The CI syntax-check workflow currently checks
+Python 3.10 through 3.15.
+
 Install requirements using *requirements.txt*:
 
 ```bash
