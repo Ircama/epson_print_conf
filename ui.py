@@ -371,6 +371,8 @@ class ThemeColors:
             self.status_warn = "#ffa500"
             self.status_note = "#da70d6"
             self.status_info = "#90ee90"
+            self.secondary_text = "gray70"
+            self.button_disabled_fg = "gray70"
         else:
             # Light mode colors
             self.treeview_heading_bg = "lightblue"
@@ -382,6 +384,8 @@ class ThemeColors:
             self.status_warn = "blue"
             self.status_note = "purple"
             self.status_info = "green"
+            self.secondary_text = "gray30"
+            self.button_disabled_fg = None  # native
 
 
 # Global theme colors instance
@@ -813,6 +817,8 @@ class EpsonPrinterUI(tk.Tk):
         # Create a custom style for the button to center the text
         style = ttk.Style()
         style.configure("Centered.TButton", justify='center', anchor="center")
+        if theme.button_disabled_fg:
+            style.map("TButton", foreground=[("disabled", theme.button_disabled_fg)])
 
         # [row 1] Container frame for the two LabelFrames Power-off timer and TI Received Time
         row_n += 1
@@ -820,8 +826,8 @@ class EpsonPrinterUI(tk.Tk):
         container_frame.grid(
             row=row_n, column=0, pady=PADY, sticky=(tk.W, tk.E)
         )
-        container_frame.columnconfigure(0, weight=1)  # Allow column to expand
-        container_frame.columnconfigure(1, weight=1)  # Allow column to expand
+        container_frame.columnconfigure(0, weight=1, uniform="half")  # Allow column to expand
+        container_frame.columnconfigure(1, weight=1, uniform="half")  # Allow column to expand
 
         # BOX Power-off Timer (minutes)
         po_timer_frame = ttk.LabelFrame(
@@ -934,8 +940,8 @@ class EpsonPrinterUI(tk.Tk):
         container_frame.grid(
             row=row_n, column=0, pady=PADY, sticky=(tk.W, tk.E)
         )
-        container_frame.columnconfigure(0, weight=1)  # Allow column to expand
-        container_frame.columnconfigure(1, weight=1)  # Allow column to expand
+        container_frame.columnconfigure(0, weight=1, uniform="half")  # Allow column to expand
+        container_frame.columnconfigure(1, weight=1, uniform="half")  # Allow column to expand
 
         # BOX WiFi MAC Address (6 alphanumeric digits optionally separated by dash)
         mac_addr_frame = ttk.LabelFrame(
@@ -999,7 +1005,7 @@ class EpsonPrinterUI(tk.Tk):
             container_frame, text="Printer Serial Number", padding=PAD
         )
         ser_num_frame.grid(
-            row=0, column=1, pady=PADY, padx=(0, PADX), sticky=(tk.W, tk.E)
+            row=0, column=1, pady=PADY, padx=(PADX, 0), sticky=(tk.W, tk.E)
         )
         ser_num_frame.columnconfigure(0, weight=0)  # Button column on the left
         ser_num_frame.columnconfigure(1, weight=1)  # Entry column
@@ -1187,6 +1193,11 @@ class EpsonPrinterUI(tk.Tk):
         self.reset_button.grid(
             row=0, column=5, padx=PADX, pady=PADX, sticky=(tk.W, tk.E)
         )
+        # aqua draws a fixed-height bezel: two-line labels spill out of it
+        if style.theme_use() == "aqua":
+            for b in (*button_frame.winfo_children(), *tweak_frame.winfo_children()):
+                b.configure(text=b["text"].replace("\n", " "))
+            self.geometry("")  # one-line labels need more than the default width
 
         # [row 4] Status display (including ScrolledText and Treeview)
         row_n += 1
@@ -1201,6 +1212,12 @@ class EpsonPrinterUI(tk.Tk):
         self.status_text = ScrolledText(
             status_frame, wrap=tk.WORD, font=("TkDefaultFont")
         )
+        # tk.Scrollbar is drawn as a white bar in aqua dark mode
+        vbar = ttk.Scrollbar(self.status_text.frame, command=self.status_text.yview)
+        vbar.pack(side=tk.RIGHT, fill=tk.Y, before=self.status_text.vbar)
+        self.status_text.vbar.destroy()
+        self.status_text.vbar = vbar
+        self.status_text["yscrollcommand"] = self.status_text.vbar.set
         self.status_text.tag_configure("error", foreground=theme.status_error)
         self.status_text.tag_configure("warn", foreground=theme.status_warn)
         self.status_text.tag_configure("note", foreground=theme.status_note)
@@ -4025,7 +4042,7 @@ Web site: https://github.com/Ircama/epson_print_conf
                 text=introduction,
                 wraplength=400,
                 justify='left',
-                foreground='gray30'
+                foreground=theme.secondary_text
             ).pack(padx=10)
 
             # Label
@@ -4058,7 +4075,7 @@ Web site: https://github.com/Ircama/epson_print_conf
                 text=note,
                 wraplength=400,
                 justify='left',
-                foreground='gray30'
+                foreground=theme.secondary_text
             ).pack(padx=10, pady=(10, 5))
 
             # Checkbutton for power clean
@@ -4079,7 +4096,7 @@ Web site: https://github.com/Ircama/epson_print_conf
             msg = tk.Message(
                 dialog,
                 text=warning_text, width=(max_len+2)*8,
-                foreground='gray30'
+                foreground=theme.secondary_text
             )
             msg.pack(padx=10, pady=(2, 5))
 
