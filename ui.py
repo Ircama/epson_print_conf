@@ -40,7 +40,7 @@ from text_console import TextConsole
 from epson_escp2.epson_encode import TextToImageConverter, EpsonEscp2
 
 
-VERSION = "8.2.0"
+VERSION = "8.2.1"
 
 NO_CONF_ERROR = (
     " Please select a printer model and a valid IP address (not needed in USB"
